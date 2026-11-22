@@ -57,6 +57,21 @@ O campo `idToken` da resposta é o que vai no `POST /auth/login`.
 Aprovar uma reivindicação marca o item como `devolvido` e recusa as outras pendentes, tudo numa
 única transação.
 
+## Estrutura
+
+```
+src/
+├── config/        # conexão com o Postgres e inicialização do Firebase
+├── middlewares/   # exigirLogin (valida o JWT) e tratarErros
+├── models/        # só SQL: falam com o banco, não conhecem req/res
+├── controllers/   # validam a entrada, checam permissão e escolhem o status HTTP
+├── routes/        # ligam cada URL ao seu controller
+├── app.js         # monta o Express: rotas públicas, exigirLogin, rotas protegidas
+└── server.js      # sobe o servidor
+```
+
+Uma requisição percorre: `routes` → `middlewares` → `controllers` → `models` → banco.
+
 ## Contribuindo
 
 - Formate antes de commitar: `npm run format`.

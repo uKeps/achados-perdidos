@@ -2,7 +2,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import jwt from 'jsonwebtoken';
 import { app } from '../src/app.js';
-import { pool } from '../src/db.js';
+import { pool } from '../src/config/db.js';
 
 let server;
 let baseUrl;

@@ -43,4 +43,5 @@
 
 <!-- Últimos ~10, mais novo primeiro, cada um com seu PR/commit. Os antigos: apagar; o git guarda. -->
 
+- 2026-11-21 — Código separado em camadas: routes, controllers, models, middlewares e config (#1)
 - 2026-11-21 — API inicial: login Firebase → JWT, CRUD de itens, reivindicações com detalhe secreto, testes (commit inicial)
