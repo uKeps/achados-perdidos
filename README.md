@@ -8,10 +8,9 @@ Stack: Node.js, Express 5, PostgreSQL (Docker), Firebase Authentication, JWT.
 
 ## Como funciona a autenticação
 
-1. O usuário faz login no Firebase (email/senha) e recebe um **ID token** do Firebase.
-2. `POST /auth/login` com esse token. A API valida com o `firebase-admin` e devolve **o nosso
-   JWT** (HS256, válido por 1 hora).
-   No primeiro login o usuário é salvo na tabela `usuarios`.
+1. `POST /auth/login` com `{ "email": "...", "senha": "..." }`.
+2. A API pergunta ao **Firebase** se o email e a senha estão certos. Se estiverem, devolve **o
+   nosso JWT** (válido por 1 hora). No primeiro login o usuário é salvo na tabela `usuarios`.
 3. Todas as outras rotas exigem `Authorization: Bearer <nosso JWT>`. O middleware `exigirLogin`
    valida o token e busca o usuário no banco.
 
@@ -35,11 +34,11 @@ O admin **já nasce cadastrado no banco** pelo `db/seed.sql`. Ninguém vira admi
 
 ## Rodando localmente
 
-Requisitos: Node 22+, Docker com Compose.
+Requisitos: Node 20.6+, Docker com Compose.
 
 ```bash
-cp .env.example .env        # preencha FIREBASE_PROJECT_ID e JWT_SECRET
-docker compose up -d        # Postgres na porta 5432, tabelas criadas pelo db/init.sql
+cp .env.example .env        # preencha FIREBASE_API_KEY e JWT_SECRET
+docker compose up -d        # Postgres na porta 5433, tabelas criadas pelo db/init.sql
 npm install
 npm run seed                # cadastra o admin (edite o UID em db/seed.sql antes)
 npm run dev                 # http://localhost:3000
@@ -50,24 +49,14 @@ O `db/init.sql` só roda quando o banco é criado pela primeira vez. Se ele muda
 
 Para ver as tabelas: `docker compose exec db psql -U app -d achados_perdidos -c '\dt'`.
 
-### Pegando um ID token do Firebase para testar
-
-No console do Firebase: ative o login por **Email/Senha**, crie um usuário e copie a **Chave de
-API da Web** em Configurações do projeto. Depois:
-
-```bash
-curl -s "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=CHAVE_API_WEB" \
-  -H 'Content-Type: application/json' \
-  -d '{"email":"usuario@exemplo.com","password":"senha123","returnSecureToken":true}'
-```
-
-O campo `idToken` da resposta é o que vai no `POST /auth/login`.
+A `FIREBASE_API_KEY` é a **Chave de API da Web**, em Configurações do projeto no console do
+Firebase. Os usuários são criados no console, em Authentication > Usuários.
 
 ## Rotas
 
 | Método | Caminho                     | Quem                          | O quê                                                          |
 | ------ | --------------------------- | ----------------------------- | -------------------------------------------------------------- |
-| POST   | `/auth/login`               | qualquer um                   | `{ idToken }` → `{ token }`                                    |
+| POST   | `/auth/login`               | qualquer um                   | `{ email, senha }` → `{ token }`                               |
 | GET    | `/itens?status=aberto`      | logado                        | Lista itens (`status` opcional: `aberto`/`devolvido`)          |
 | GET    | `/itens/:id`                | logado                        | Um item (nunca mostra o detalhe secreto)                       |
 | POST   | `/itens`                    | logado                        | `{ titulo, local, detalheSecreto, descricao?, encontradoEm? }` |
@@ -85,11 +74,12 @@ Aprovar uma reivindicação marca o item como `devolvido` e recusa as outras pen
 
 ```
 src/
-├── config/        # conexão com o Postgres e inicialização do Firebase
+├── config/        # conexão com o Postgres e com o Firebase
 ├── middlewares/   # exigirLogin, permissoes, validacoes e tratarErros
 ├── models/        # só SQL: falam com o banco, não conhecem req/res
 ├── controllers/   # só pedem ao model e devolvem a resposta
 ├── routes/        # ligam cada URL aos middlewares e ao controller
+├── utils/         # criar e abrir o JWT (biblioteca jose)
 ├── app.js         # monta o Express: rotas públicas, exigirLogin, rotas protegidas
 └── server.js      # sobe o servidor
 ```
