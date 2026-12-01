@@ -4,16 +4,14 @@
 
 <!-- Em andamento. No máximo 3. Cada um cita sua branch/PR quando tiver. -->
 
-- [ ] N1 — Login real com o Firebase — próximo passo: criar o projeto no Firebase, ativar
-      Email/Senha, colocar o `FIREBASE_PROJECT_ID` no `.env`, testar o `POST /auth/login` e
-      colocar o UID real do admin no `db/seed.sql` (`npm run seed`)
+- [ ] N2 — Ensaio completo da apresentação (quinta 03/12, 19h, no PC da faculdade) — próximo
+      passo: testar todas as rotas no Bruno
 
 ## Próximos
 
 <!-- Em ordem; o primeiro começa quando "Agora" liberar. No máximo 10. -->
 
-1. Coleção de requisições (Postman ou arquivo `.http`) cobrindo todas as rotas — por quê: demonstração para o professor
-2. Cada integrante percorre o `src/` e explica o fluxo de autenticação, os middlewares de permissão e a transação da reivindicação — por quê: o professor vai perguntar
+1. Cada integrante percorre o `src/` e explica o fluxo de autenticação, os middlewares de permissão e a transação da reivindicação — por quê: o professor vai perguntar
 
 ## Débitos
 
@@ -31,8 +29,7 @@
 
 <!-- Perguntas que só o grupo decide. Cada uma lista as opções e uma recomendação. -->
 
-- O1 — Publicar na internet? — opções: Render + Neon (grátis) / só local — recomendação:
-  Render + Neon, ~30 min de trabalho e conta como requisito opcional
+Nenhuma no momento.
 
 ## Ideias
 
@@ -45,6 +42,10 @@
 
 <!-- Últimos ~10, mais novo primeiro, cada um com seu PR/commit. Os antigos: apagar; o git guarda. -->
 
+- 2026-12-01 — Alinhado ao projeto da aula: login pelo SDK `firebase`, JWT com `jose` e CORS liberado (`cors`)
+- 2026-12-01 — Login simplificado: `POST /auth/login` recebe email e senha e a API confere no Firebase
+- 2026-12-01 — O1 decidido: sem deploy, a apresentação roda no PC da faculdade (Docker + Node). Projeto compatível com Node 20.6+ e banco na porta 5433 para não conflitar com Postgres instalado
+- 2026-12-01 — N1: login real com o Firebase testado (projeto `achados-perdidos-cad63`); admin definido no `db/seed.sql`
 - 2026-11-29 — Tabela `usuarios` com admin via seed; permissões e validações em middlewares; código simplificado; testes removidos (#2)
 - 2026-11-26 — Colega adicionado como colaborador no GitHub
 - 2026-11-21 — Código separado em camadas: routes, controllers, models, middlewares e config (#1)

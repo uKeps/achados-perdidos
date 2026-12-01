@@ -1,4 +1,4 @@
-import jwt from 'jsonwebtoken';
+import { abrirToken } from '../utils/jwt.js';
 import * as usuarioModel from '../models/usuarioModel.js';
 
 export async function exigirLogin(req, res, next) {
@@ -10,7 +10,7 @@ export async function exigirLogin(req, res, next) {
 
   let dadosDoToken;
   try {
-    dadosDoToken = jwt.verify(token, process.env.JWT_SECRET);
+    dadosDoToken = await abrirToken(token);
   } catch (erro) {
     return res.status(401).json({ erro: 'Token inválido ou expirado' });
   }

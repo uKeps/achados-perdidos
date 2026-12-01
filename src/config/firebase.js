@@ -1,7 +1,6 @@
-import { initializeApp } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
+import { initializeApp } from 'firebase/app';
+import { getAuth } from 'firebase/auth';
 
-// Para só validar ID tokens basta o id do projeto: as chaves públicas do Google são baixadas sozinhas.
-initializeApp({ projectId: process.env.FIREBASE_PROJECT_ID });
+const firebaseApp = initializeApp({ apiKey: process.env.FIREBASE_API_KEY });
 
-export const firebaseAuth = getAuth();
+export const firebaseAuth = getAuth(firebaseApp);
