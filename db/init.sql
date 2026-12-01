@@ -1,6 +1,13 @@
+CREATE TABLE usuarios (
+  uid TEXT PRIMARY KEY,
+  email TEXT,
+  admin BOOLEAN NOT NULL DEFAULT false,
+  criado_em TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 CREATE TABLE itens (
   id SERIAL PRIMARY KEY,
-  dono_uid TEXT NOT NULL,
+  dono_uid TEXT NOT NULL REFERENCES usuarios (uid),
   titulo TEXT NOT NULL,
   descricao TEXT,
   detalhe_secreto TEXT NOT NULL,
@@ -13,8 +20,7 @@ CREATE TABLE itens (
 CREATE TABLE reivindicacoes (
   id SERIAL PRIMARY KEY,
   item_id INTEGER NOT NULL REFERENCES itens (id) ON DELETE CASCADE,
-  reivindicante_uid TEXT NOT NULL,
-  reivindicante_email TEXT,
+  reivindicante_uid TEXT NOT NULL REFERENCES usuarios (uid),
   resposta TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'pendente' CHECK (status IN ('pendente', 'aprovada', 'recusada')),
   criado_em TIMESTAMPTZ NOT NULL DEFAULT now(),

@@ -1,25 +1,29 @@
 import { pool } from '../config/db.js';
 
-export async function criar({ itemId, uid, email, resposta }) {
-  const { rows } = await pool.query(
-    `INSERT INTO reivindicacoes (item_id, reivindicante_uid, reivindicante_email, resposta)
-     VALUES ($1, $2, $3, $4)
+export async function criar(itemId, uid, resposta) {
+  const resultado = await pool.query(
+    `INSERT INTO reivindicacoes (item_id, reivindicante_uid, resposta)
+     VALUES ($1, $2, $3)
      RETURNING *`,
-    [itemId, uid, email, resposta],
+    [itemId, uid, resposta],
   );
-  return rows[0];
+  return resultado.rows[0];
 }
 
 export async function listarPorItem(itemId) {
-  const { rows } = await pool.query(
-    'SELECT * FROM reivindicacoes WHERE item_id = $1 ORDER BY criado_em',
+  const resultado = await pool.query(
+    `SELECT r.id, r.resposta, r.status, r.criado_em, u.email AS reivindicante_email
+     FROM reivindicacoes r
+     JOIN usuarios u ON u.uid = r.reivindicante_uid
+     WHERE r.item_id = $1
+     ORDER BY r.criado_em`,
     [itemId],
   );
-  return rows;
+  return resultado.rows;
 }
 
 export async function listarDoUsuario(uid) {
-  const { rows } = await pool.query(
+  const resultado = await pool.query(
     `SELECT r.id, r.item_id, i.titulo, r.resposta, r.status, r.criado_em
      FROM reivindicacoes r
      JOIN itens i ON i.id = r.item_id
@@ -27,50 +31,44 @@ export async function listarDoUsuario(uid) {
      ORDER BY r.criado_em DESC`,
     [uid],
   );
-  return rows;
+  return resultado.rows;
 }
 
 export async function buscarComDono(id) {
-  const { rows } = await pool.query(
-    `SELECT r.id, r.item_id, i.dono_uid
+  const resultado = await pool.query(
+    `SELECT r.id, r.item_id, r.status, i.dono_uid
      FROM reivindicacoes r
      JOIN itens i ON i.id = r.item_id
      WHERE r.id = $1`,
     [id],
   );
-  return rows[0];
+  return resultado.rows[0];
 }
 
-// Aprovar mexe em duas tabelas, então roda numa transação: ou tudo ou nada.
-// As condições "AND status = ..." impedem duas aprovações do mesmo item ao mesmo tempo.
-// Retorna false se a reivindicação já tinha sido decidida ou o item já foi devolvido.
+// Aprovar mexe em duas tabelas, então roda numa transação: ou salva tudo, ou nada.
 export async function decidir(reivindicacao, status) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const decidida = await client.query(
-      "UPDATE reivindicacoes SET status = $1 WHERE id = $2 AND status = 'pendente'",
-      [status, reivindicacao.id],
-    );
-    let ok = decidida.rowCount === 1;
+    await client.query('UPDATE reivindicacoes SET status = $1 WHERE id = $2', [
+      status,
+      reivindicacao.id,
+    ]);
 
-    if (ok && status === 'aprovada') {
-      const devolvido = await client.query(
-        "UPDATE itens SET status = 'devolvido' WHERE id = $1 AND status = 'aberto'",
-        [reivindicacao.item_id],
-      );
-      ok = devolvido.rowCount === 1;
+    if (status === 'aprovada') {
+      await client.query("UPDATE itens SET status = 'devolvido' WHERE id = $1", [
+        reivindicacao.item_id,
+      ]);
       await client.query(
         "UPDATE reivindicacoes SET status = 'recusada' WHERE item_id = $1 AND status = 'pendente'",
         [reivindicacao.item_id],
       );
     }
 
-    await client.query(ok ? 'COMMIT' : 'ROLLBACK');
-    return ok;
-  } catch (err) {
+    await client.query('COMMIT');
+  } catch (erro) {
     await client.query('ROLLBACK');
-    throw err;
+    throw erro;
   } finally {
     client.release();
   }
