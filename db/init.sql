@@ -22,6 +22,7 @@ CREATE TABLE reivindicacoes (
   item_id INTEGER NOT NULL REFERENCES itens (id) ON DELETE CASCADE,
   reivindicante_uid TEXT NOT NULL REFERENCES usuarios (uid),
   resposta TEXT NOT NULL,
+  contato TEXT,
   status TEXT NOT NULL DEFAULT 'pendente' CHECK (status IN ('pendente', 'aprovada', 'recusada')),
   criado_em TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (item_id, reivindicante_uid)

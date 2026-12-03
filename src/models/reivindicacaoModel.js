@@ -1,18 +1,18 @@
 import { pool } from '../config/db.js';
 
-export async function criar(itemId, uid, resposta) {
+export async function criar(itemId, uid, resposta, contato) {
   const resultado = await pool.query(
-    `INSERT INTO reivindicacoes (item_id, reivindicante_uid, resposta)
-     VALUES ($1, $2, $3)
+    `INSERT INTO reivindicacoes (item_id, reivindicante_uid, resposta, contato)
+     VALUES ($1, $2, $3, $4)
      RETURNING *`,
-    [itemId, uid, resposta],
+    [itemId, uid, resposta, contato],
   );
   return resultado.rows[0];
 }
 
 export async function listarPorItem(itemId) {
   const resultado = await pool.query(
-    `SELECT r.id, r.resposta, r.status, r.criado_em, u.email AS reivindicante_email
+    `SELECT r.id, r.resposta, r.contato, r.status, r.criado_em, u.email AS reivindicante_email
      FROM reivindicacoes r
      JOIN usuarios u ON u.uid = r.reivindicante_uid
      WHERE r.item_id = $1

@@ -8,6 +8,7 @@ export async function criar(req, res) {
     req.item.id,
     req.usuario.uid,
     req.body.resposta,
+    req.body.contato,
   );
   res.status(201).json(reivindicacao);
 }
