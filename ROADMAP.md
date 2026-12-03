@@ -4,6 +4,7 @@
 
 <!-- Em andamento. No máximo 3. Cada um cita sua branch/PR quando tiver. -->
 
+- [ ] Front-end básico em `frontend/` para a apresentação + campo `contato` opcional na reivindicação — branch `feat/frontend-basico`
 - [ ] N2 — Ensaio completo da apresentação (quinta 03/12, 19h, no PC da faculdade) — próximo
       passo: testar todas as rotas no Bruno
 
@@ -36,7 +37,6 @@ Nenhuma no momento.
 <!-- Sugestões ainda sem compromisso. Baratas de adicionar e de descartar. -->
 
 - Posts de "perdi" (alguém anuncia o que perdeu e quem achou responde) — valor: cobre a outra metade do achados e perdidos
-- Página web mínima de login + listagem — valor: demonstração melhor que curl/Postman
 
 ## Concluído (recente)
 

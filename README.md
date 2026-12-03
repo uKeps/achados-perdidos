@@ -52,6 +52,17 @@ Para ver as tabelas: `docker compose exec db psql -U app -d achados_perdidos -c 
 A `FIREBASE_API_KEY` é a **Chave de API da Web**, em Configurações do projeto no console do
 Firebase. Os usuários são criados no console, em Authentication > Usuários.
 
+## Front-end
+
+Uma página simples em `frontend/` (HTML, CSS e JavaScript puro, sem instalar nada) que usa a API:
+login, cadastrar item, listar, reivindicar, aprovar/recusar e apagar.
+
+Com a API rodando, abra `frontend/index.html` no navegador (ou use a extensão Live Server do VS
+Code). O endereço da API fica na primeira linha de `frontend/script.js`.
+
+O token fica guardado só na aba. Para testar com duas contas ao mesmo tempo, abra a página em outra
+aba e entre com a outra conta.
+
 ## Rotas
 
 | Método | Caminho                     | Quem                          | O quê                                                          |
@@ -62,7 +73,7 @@ Firebase. Os usuários são criados no console, em Authentication > Usuários.
 | POST   | `/itens`                    | logado                        | `{ titulo, local, detalheSecreto, descricao?, encontradoEm? }` |
 | PUT    | `/itens/:id`                | quem achou ou admin           | Mesmo corpo do POST                                            |
 | DELETE | `/itens/:id`                | quem achou ou admin           | Apaga o item e suas reivindicações                             |
-| POST   | `/itens/:id/reivindicacoes` | qualquer um, menos quem achou | `{ resposta }`                                                 |
+| POST   | `/itens/:id/reivindicacoes` | qualquer um, menos quem achou | `{ resposta, contato? }`                                       |
 | GET    | `/itens/:id/reivindicacoes` | quem achou                    | Reivindicações + detalhe secreto, para comparar                |
 | PATCH  | `/reivindicacoes/:id`       | quem achou                    | `{ status: "aprovada" \| "recusada" }`                         |
 | GET    | `/reivindicacoes/minhas`    | logado                        | Minhas reivindicações e o status delas                         |
@@ -82,6 +93,7 @@ src/
 ├── utils/         # criar e abrir o JWT (biblioteca jose)
 ├── app.js         # monta o Express: rotas públicas, exigirLogin, rotas protegidas
 └── server.js      # sobe o servidor
+frontend/          # página simples que consome a API
 ```
 
 Uma requisição percorre: `exigirLogin` → middlewares de permissão → validação → controller →
